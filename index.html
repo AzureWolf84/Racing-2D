@@ -16,9 +16,9 @@
   <canvas id="game"></canvas>
   <header><b>RACING <i>2D</i></b><span id="trackLabel">COSTA AZUL</span><strong id="place">1º / 4</strong></header>
   <div id="speed">
-    <b id="speedVal">000</b><small>KM/H</small>
-    <label>NITRO</label><div class="bar"><i id="nitro"></i></div>
-    <label>PROGRESSO</label><div class="bar"><i id="progress"></i></div>
+    <b id="speedVal">000</b><small>KM/H</small> <small id="gearLbl">AUTO:1</small>
+    <label id="nitroCount">N2O ×3</label><div class="bar"><i id="nitro"></i></div>
+    <label id="lapLabel">VOLTA 1/3</label><div class="bar"><i id="progress"></i></div>
   </div>
   <button id="quit" class="quit" hidden>✕ MENU</button>
 
@@ -32,6 +32,8 @@
       <button id="changeTrack">PISTA: COSTA AZUL ↻</button>
       <small id="trackHint"></small>
       <button id="sound">SOM: LIGADO</button>
+      <button id="music">MÚSICA: LIGADA</button>
+      <button id="gearMode">CÂMBIO: AUTOMÁTICO</button>
       <button id="install" hidden>INSTALAR APP</button>
       <small>PROTÓTIPO 0.2 • PWA • PROGRESSO LOCAL</small>
     </section>
@@ -78,6 +80,10 @@
     </section>
   </div>
 
+  <div id="gearBtns" class="gearBtns" hidden>
+    <button id="gUp">▲</button>
+    <button id="gDown">▼</button>
+  </div>
   <div id="controls">
     <div><button data-key="left">◀</button><button data-key="right">▶</button></div>
     <div><button data-key="brake">FREIO</button><button data-key="nitro">N₂O</button><button data-key="gas" class="gas">ACELERAR</button></div>

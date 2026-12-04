@@ -1,0 +1,5 @@
+# arquivos gerados localmente
+*.zip
+*.bundle
+.DS_Store
+Thumbs.db

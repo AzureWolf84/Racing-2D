@@ -40,3 +40,7 @@ header strong{font-size:20px;color:#fff}
 @media(max-height:520px){.carPreview{width:min(40%,170px);margin:0 auto}}
 
 .champTable{white-space:pre-line;text-align:left;font-family:inherit;font-size:13px;color:#dff3ff;background:#0a2440;border:1px solid #2f7fbf;border-radius:10px;padding:10px;margin:8px 0;letter-spacing:0}
+
+.gearBtns{position:absolute;right:14px;bottom:150px;display:flex;flex-direction:column;gap:8px}
+.gearBtns button{width:56px;height:56px;border-radius:12px;border:2px solid #b6e8ffb8;background:#0a294bdc;color:#fff;font-weight:900;font-size:20px;pointer-events:auto;touch-action:none;user-select:none}
+#gearLbl{display:inline-block;margin-left:6px;color:#dff3ff;font-weight:700}
