@@ -11,7 +11,9 @@ const ROW_A=36;
 // estratégia por segmentos (curva acumulada e altura): cada segmento tem uma curva (ddx) e uma altura (y)
 const SEG=20;                 // comprimento de cada segmento (m)
 const CAM_H=3;                // altura da câmera acima do chão (m): controla o quanto colinas deformam a tela
-const HILL=[0.45,0.7,0.35,0.6]; // amplitude das ondulações por pista (m): suaves, sem degraus
+const HILL=[0.45,0.7,0.35,0,]; // amplitude das ondulações por pista (m): CIRCUITO GP é plano (mapa)
+// CIRCUITO GP: giro de cada segmento de 20 m extraído do mapa do circuito (70 segmentos = 1400 m)
+const CIRCUIT_CURVE=[0.0137,0.0137,0.0137,0.0137,0.0137,0.0137,0.0137,0.0137,0.0064,-0.024,-0.0401,-0.0072,-0.009,-0.0566,-0.0931,-0.1167,-0.0612,-0.0077,0.0273,0.0634,0.0924,0.118,0.1364,0.1167,0.0778,0.0084,-0.0465,-0.0666,-0.0928,-0.067,-0.01,0.0083,-0.0312,-0.1014,-0.0083,0.0238,0.0132,0.0146,0.0117,-0.0124,-0.049,-0.0735,-0.0625,0.0431,0.15,0.1491,0.0957,0.0821,0.0739,0.034,-0.007,-0.0481,-0.045,-0.0059,-0.0171,-0.0665,-0.0751,-0.0788,-0.0731,-0.0154,0.0452,0.1099,0.1004,0.0017,-0.0895,-0.0776,-0.0419,-0.0345,-0.011,0.0101];
 const CSCALE=0.0145;          // escala da curva acumulada (deslocamento lateral)               // distância (m) da linha mais próxima da câmera; cada linha da tela = ROW_A / t
 const DASH_P=24, CURB_P=12;  // período (m) do tracejado e das zebras, fixos no mundo
 const POST_SP=40, POST_SPAN=240; // postes laterais a cada 40 m, em trecho de 240 m
@@ -223,6 +225,7 @@ function poly(points,fill){ctx.fillStyle=fill;ctx.beginPath();points.forEach((p,
 const segN=()=>Math.round(LAP_LEN[track]/SEG);
 // curva de cada segmento (ddx): soma de harmônicos inteiros do comprimento da volta, então fecha
 function segCurve(k){
+  if(track===3){const n=CIRCUIT_CURVE.length;return CIRCUIT_CURVE[((k%n)+n)%n]}
   const n=segN(),tc=tracks[track].curve;
   return tc*.05*(Math.sin(2*Math.PI*2*k/n)+.6*Math.sin(2*Math.PI*5*k/n+1.1)+.3*Math.sin(2*Math.PI*9*k/n+2.3));
 }
@@ -337,13 +340,6 @@ function drawCar(x,y,w,c,o={}){
 function drawScenery(p,y){
   const t=p.t;
   ctx.fillStyle=tracks[track].ground;ctx.fillRect(0,y,W,Math.max(1,H-y));
-  const horizon=H*HZ;
-  ctx.fillStyle=track===1?'#17243b':track===2?'#a66c3f':'#377b89';
-  for(let k=0;k<7;k++){
-    const xx=((k*W/5+dist*.025)%(W+120))-60;
-    const hh=(track===2?35:70)+Math.sin(k*8)*25;
-    poly([[xx-90,horizon+10],[xx,horizon-hh],[xx+85,horizon+8]],ctx.fillStyle);
-  }
   for(const side of [-1,1]){
     const xx=p.center+side*(p.half+W*.07),scale=.35+t*1.5;
     poly([[xx-15*scale,y],[xx,y-60*scale],[xx+15*scale,y]],track===2?'#73502f':'#234e3b');
@@ -351,94 +347,22 @@ function drawScenery(p,y){
   }
 }
 
-/* ---------- cenários de fundo em pixel art (gerados no código, sem arquivos de terceiros) ---------- */
-const PX=4;                       // tamanho de cada pixel do cenário (px de tela)
-let bgCache={key:'',canvas:null,pw:0};
-function rngSeed(seed){let v=seed>>>0;return()=>{v=(v*1664525+1013904223)>>>0;return v/4294967296}}
-function px(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)))}
-// cadeia de picos em grade de pixels; topo claro para neve/luz
-function peaks(g,r,pw,baseY,hMin,hMax,col,top){
-  const pts=[];let x=-4;
-  while(x<=pw+4){pts.push([x,baseY-(hMin+r()*(hMax-hMin))]);x+=8+r()*18}
-  for(let i=0;i<pts.length-1;i++){
-    const [x1,y1]=pts[i],[x2,y2]=pts[i+1];
-    for(let q=Math.floor(x1);q<x2;q++){
-      const y=Math.round(y1+(y2-y1)*((q-x1)/(x2-x1)));
-      px(g,q,y,1,baseY-y,col);
-      if(top&&baseY-y>hMin+(hMax-hMin)*.55)px(g,q,y,1,3,top);
-    }
-  }
-}
-function cloud(g,r,x,y,s,c,shade){
-  for(let k=0;k<5;k++){const w=(6+r()*8)*s,h=(3+r()*3)*s;px(g,x+k*5*s+r()*3*s,y-r()*2*s,w,h,c)}
-  px(g,x,y+3*s,28*s,2*s,shade);
-}
-function pines(g,r,pw,baseY,col,hMin,hMax){
-  for(let x=0;x<pw;x+=3+Math.floor(r()*5)){
-    const h=hMin+r()*(hMax-hMin);
-    for(let k=0;k<h;k+=2){const w=(h-k)*.35;px(g,x-w/2,baseY-h+k,w,2,col)}
-    px(g,x,baseY-h,1,1,col);
-  }
-}
-// desenho por pista: 0 COSTA (montanhas diurnas), 1 SERRA (noturna com lua), 2 DESERTO (dunas), 3 CIRCUITO (cidade diurna)
-function paintBackdrop(g,t,pw,ph){
-  const r=rngSeed(7+t*131);
-  const sky=g.createLinearGradient(0,0,0,ph);
-  const palettes=[
-    {sky:['#4aa8ea','#bfe6fb'],far:'#8fb6d6',mid:'#5a86b0',snow:'#ffffff',hill:'#4fa35a',tree:'#2f6f3d'},
-    {sky:['#070b22','#1c2a5a'],far:'#1f3d4a',mid:'#2b5f63',snow:'#cfe9d8',hill:'#17302f',tree:'#0a1619'},
-    {sky:['#e8763a','#ffd98c'],far:'#d98a4a',mid:'#c06f3a',snow:'#ffe7b0',hill:'#b86a33',tree:'#4c7a3a'},
-    {sky:['#58b8ef','#e6f6ff'],far:'#8d9bb0',mid:'#6c7a92',snow:'#b8c4d6',hill:'#55606e',tree:'#3a4450'}
-  ][t];
-  sky.addColorStop(0,palettes.sky[0]);sky.addColorStop(1,palettes.sky[1]);
-  g.fillStyle=sky;g.fillRect(0,0,pw,ph);
-  if(t===1){                                   // noturna: estrelas e lua
-    for(let i=0;i<60;i++)px(g,r()*pw,r()*ph*.6,1,1,'#f4f1d6');
-    px(g,pw*.78,ph*.12,ph*.22,ph*.22,'#f2f0d8');
-    for(let i=0;i<5;i++)px(g,pw*.78+r()*ph*.2,ph*.12+r()*ph*.2,2,2,'#c9c7aa');
-  }
-  if(t===2){px(g,pw*.2,ph*.12,ph*.14,ph*.14,'#ffe9a8')}   // sol do deserto
-  if(t===0||t===2){
-    cloud(g,r,pw*.1,ph*.18,2,'#ffffff','#d6e9f7');
-    cloud(g,r,pw*.6,ph*.12,2,'#ffffff','#d6e9f7');
-  }
-  if(t===3){                                   // cidade: prédios em grade de pixels
-    let x=0;
-    while(x<pw){
-      const w=6+r()*12,h=ph*(.25+r()*.45);
-      const col=r()<.2?'#e7bd43':(r()<.5?palettes.far:palettes.mid);
-      px(g,x,ph-h,w,h,col);
-      for(let wy=ph-h+3;wy<ph-6;wy+=4)for(let wx=x+2;wx<x+w-2;wx+=4)if(r()<.5)px(g,wx,wy,2,2,'#e8f1ff');
-      x+=w+1;
-    }
-  }else{
-    peaks(g,r,pw,ph*.72,ph*.28,ph*.55,palettes.far,null);
-    peaks(g,r,pw,ph*.8,ph*.18,ph*.42,palettes.mid,palettes.snow);
-  }
-  if(t===1)pines(g,r,pw,ph*.92,palettes.tree,ph*.08,ph*.16);
-  if(t===0){px(g,0,ph*.84,pw,ph*.2,palettes.hill);pines(g,r,pw,ph*.9,palettes.tree,ph*.04,ph*.1)}
-  if(t===2){peaks(g,r,pw,ph*.92,ph*.04,ph*.14,palettes.mid,null);
-    for(let i=0;i<3;i++){const cx=pw*(.15+i*.3);px(g,cx,ph*.8,3,ph*.14,palettes.tree);px(g,cx-3,ph*.84,3,2,palettes.tree);px(g,cx+3,ph*.78,3,2,palettes.tree)}}
-  if(t===3)px(g,0,ph*.9,pw,ph*.1,palettes.hill);
-}
-// cenário em duas larguras de tela, rolando com a distância e com a direção do carro
+/* ---------- cenários de fundo: painéis de pixel art (um por pista) ---------- */
+const BG_FILES=['bg_costa.png','bg_deserto.png','bg_serra.png','bg_circuito.png'];   // por índice de pista
+const bgImgs=BG_FILES.map(f=>{const im=new Image();im.src=f;return im});
+// faixa de horizonte com o painel da pista, repetida na horizontal e rolando com a distância e a direção
 function drawBackdrop(){
   const hTop=Math.max(1,Math.floor(H*HZ));
-  const key=track+'|'+W+'|'+hTop;
-  if(bgCache.key!==key){
-    const pw=Math.ceil(W*2/PX),ph=Math.ceil(hTop/PX);
-    const c=document.createElement('canvas');c.width=pw;c.height=ph;
-    paintBackdrop(c.getContext('2d'),track,pw,ph);
-    bgCache={key,canvas:c,pw};
-  }
+  const im=bgImgs[track];
+  if(!im.complete||!im.naturalWidth){ctx.fillStyle='#8fb6d6';ctx.fillRect(0,0,W,hTop);return}
+  const tw=hTop*(im.naturalWidth/im.naturalHeight);
   const S=active?race:idleS;
-  const off=((S*.12+playerX*W*.08)%W+W)%W;
+  const off=((S*.12+playerX*W*.08)%tw+tw)%tw;
   ctx.save();
   ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(bgCache.canvas,-off,0,bgCache.pw*PX,hTop);
+  for(let x=-off;x<W;x+=tw)ctx.drawImage(im,x,0,tw,hTop);
   ctx.restore();
 }
-
 function drawRoad(){
   const tr=tracks[track];
   const g=ctx.createLinearGradient(0,0,0,H);

@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.10
+- Removidos os triângulos de montanha que o código desenhava no fundo. Os painéis de pixel art agora são o único horizonte. As árvores laterais continuam.
+- Cache `racing2d-v20`.
+
+## 0.2.9
+- CIRCUITO GP usa a faixa de rodovia (pontes, palmeiras, roda-gigante, placas e prédios) como horizonte. O asfalto da faixa foi cortado.
+- Cache `racing2d-v19`.
+
+## 0.2.8
+- Fundos das pistas: painéis de pixel art (COSTA AZUL: montanhas azuis; SERRA NOTURNA: montanhas roxas; DESERTO VELOZ: pôr do sol; CIRCUITO GP: cidade noturna).
+- CIRCUITO GP: traçado do mapa (70 segmentos de 20 m, 1400 m por volta, sentido horário). Curvas e grampos extraídos do mapa, pista plana.
+- Cache `racing2d-v18`.
+
 ## 0.2.7
 - Cenários de fundo em pixel art por pista: COSTA AZUL (montanhas diurnas com campo), SERRA NOTURNA (serra noturna com lua e pinheiros), DESERTO VELOZ (dunas com cactos) e CIRCUITO GP (cidade diurna). Gerados no código, sem arquivos de terceiros. Rolam devagar com a distância e com a direção.
 - Cache `racing2d-v17`.

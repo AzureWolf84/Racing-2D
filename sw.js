@@ -1,5 +1,5 @@
-const CACHE='racing2d-v17';
-const CORE=['./','./index.html','./style.css','./app.js','./manifest.json','./icon-192.png','./icon-512.png','./car-vermelho.png','./car-azul.png','./car-prata.png','./car-preto.png','./car-branco.png','./car-amarelo.png','./title-concept.png','./car-reference-sheet.png'];
+const CACHE='racing2d-v20';
+const CORE=['./','./index.html','./style.css','./app.js','./manifest.json','./icon-192.png','./icon-512.png','./car-vermelho.png','./car-azul.png','./car-prata.png','./car-preto.png','./car-branco.png','./car-amarelo.png','./title-concept.png','./car-reference-sheet.png','bg_costa.png','bg_serra.png','bg_deserto.png','bg_circuito.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 function put(req,res){if(res&&res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy))}return res}

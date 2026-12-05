@@ -12,7 +12,10 @@ Abra `index.html` por um servidor HTTP. Service Worker não funciona em `file://
 Envie todos os arquivos desta pasta para a raiz do repositório. Em **Settings → Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`. Todos os caminhos são relativos, então funciona também em `usuario.github.io/repositorio/`.
 
 ## Cenários
-Cada pista tem um cenário de fundo em pixel art, gerado pelo próprio código (sem imagens de terceiros). COSTA AZUL: montanhas diurnas. SERRA NOTURNA: serra noturna com lua. DESERTO VELOZ: dunas. CIRCUITO GP: cidade diurna.
+Cada pista tem um painel de pixel art no horizonte: COSTA AZUL (montanhas azuis), SERRA NOTURNA (montanhas roxas), DESERTO VELOZ (pôr do sol) e CIRCUITO GP (cidade noturna com roda-gigante). Os painéis rolam com a distância e com a direção.
+
+## Circuito GP
+O traçado do CIRCUITO GP segue o mapa de referência: 70 segmentos de 20 m (1400 m por volta), percorridos no sentido horário, a partir da reta de chegada. As curvas são o giro de cada segmento extraído do mapa.
 
 ## Pista por segmentos
 A pista é formada por segmentos de 20 m. Cada segmento tem uma curva (ddx) e uma altura (Y). A curvatura se acumula de segmento a segmento, então as curvas ficam visíveis à frente. A altura desloca a linha da pista na tela, o que cria as ondulações. Cada pista tem sua própria curvatura e amplitude de ondulação.
