@@ -11,6 +11,12 @@ Abra `index.html` por um servidor HTTP. Service Worker não funciona em `file://
 ## Publicar no GitHub Pages
 Envie todos os arquivos desta pasta para a raiz do repositório. Em **Settings → Pages**, escolha **Deploy from a branch**, branch `main`, pasta `/ (root)`. Todos os caminhos são relativos, então funciona também em `usuario.github.io/repositorio/`.
 
+## Cenários
+Cada pista tem um cenário de fundo em pixel art, gerado pelo próprio código (sem imagens de terceiros). COSTA AZUL: montanhas diurnas. SERRA NOTURNA: serra noturna com lua. DESERTO VELOZ: dunas. CIRCUITO GP: cidade diurna.
+
+## Pista por segmentos
+A pista é formada por segmentos de 20 m. Cada segmento tem uma curva (ddx) e uma altura (Y). A curvatura se acumula de segmento a segmento, então as curvas ficam visíveis à frente. A altura desloca a linha da pista na tela, o que cria as ondulações. Cada pista tem sua própria curvatura e amplitude de ondulação.
+
 ## Câmbio
 Automático (padrão): troca de marcha sozinha conforme a velocidade. Manual (opção no menu): o jogador troca. Cada marcha tem velocidade máxima (88, 150, 212, 254 e 312 km/h, aproximadamente) e força de aceleração própria. Ao passar do limite, a marcha segura a velocidade.
 
@@ -29,7 +35,7 @@ Celular: botões ▲ ▼ aparecem no câmbio manual.
 - Toques laterais e traseiros (com tráfego ou adversário) não penalizam a pontuação: reduzem um pouco a velocidade, empurram o carro e aparecem como "Toques" no resultado. Cada carro toca no máximo uma vez a cada segundo.
 - Recompensa por colocação: 1º 220 • 2º 150 • 3º 100 • 4º 60 créditos.
 - Upgrade de motor: 5 níveis, custo = nível × 250 créditos, +18 km/h de velocidade máxima por nível.
-- N2O: 3 cargas por corrida. Cada uma libera um impulso de duração fixa (1,6 s no nível 1). Apertar durante uma carga não gasta outra. Upgrade de N2O: nível 1 a 5, custo = nível × 200 créditos, +10% de duração por nível.
+- N2O: 3 cargas por corrida. Cada carga acelera progressivamente até 120% da velocidade máxima. Cada uma libera um impulso de duração fixa (1,6 s no nível 1). Apertar durante uma carga não gasta outra. Upgrade de N2O: nível 1 a 5, custo = nível × 200 créditos, +10% de duração por nível.
 - Pistas: COSTA AZUL começa liberada. Vencer em 1º libera a próxima pista (SERRA NOTURNA → DESERTO VELOZ → CIRCUITO GP). Só é possível escolher pistas já liberadas.
 - Retrovisor (centro superior): mostra adversários que já passaram do jogador, com distância até 200 m. Borda vermelha abaixo de 40 m.
 - Colisões: a detecção usa a área do chão de cada carro. O tipo do contato (frontal, traseiro ou lateral) vem do eixo de menor sobreposição.
